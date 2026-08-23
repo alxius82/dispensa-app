@@ -1,7 +1,6 @@
 import { pool } from "@/lib/db";
 import { creaSessione } from "@/lib/session";
 import bcrypt from "bcryptjs";
-import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   const formData = await request.formData();
@@ -66,7 +65,10 @@ export async function POST(request: Request) {
     ruolo: utente.ruolo,
   });
 
-  return NextResponse.redirect(
-    new URL("/", request.url)
-  );
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: "/",
+    },
+  });
 }

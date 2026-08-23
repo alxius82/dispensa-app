@@ -139,9 +139,12 @@ export async function POST(request: Request) {
 
     await client.query("COMMIT");
 
-    return NextResponse.redirect(
-      new URL(`/scontrini/${scontrinoId}`, request.url)
-    );
+    return new Response(null, {
+  status: 303,
+  headers: {
+    Location: `/scontrini/${scontrinoId}`,
+  },
+});
   } catch (error) {
     await client.query("ROLLBACK");
     console.error(error);

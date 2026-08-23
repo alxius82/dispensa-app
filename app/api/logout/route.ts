@@ -1,10 +1,12 @@
 import { eliminaSessione } from "@/lib/session";
-import { NextResponse } from "next/server";
 
-export async function POST(request: Request) {
+export async function POST() {
   await eliminaSessione();
 
-  return NextResponse.redirect(
-    new URL("/login", request.url)
-  );
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: "/login",
+    },
+  });
 }

@@ -1,7 +1,6 @@
 import { pool } from "@/lib/db";
 import { leggiSessione } from "@/lib/session";
 import bcrypt from "bcryptjs";
-import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   const admin = await leggiSessione();
@@ -81,7 +80,10 @@ export async function POST(request: Request) {
     ]
   );
 
-  return NextResponse.redirect(
-    new URL("/utenti", request.url)
-  );
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: "/utenti",
+    },
+  });
 }

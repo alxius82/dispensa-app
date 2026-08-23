@@ -69,7 +69,10 @@ export async function POST(
     });
   }
 
-  return NextResponse.redirect(
-    new URL(`/utenti/${utenteId}`, request.url)
-  );
+  return new Response(null, {
+  status: 303,
+  headers: {
+    Location: `/utenti/${utenteId}`,
+  },
+});
 }

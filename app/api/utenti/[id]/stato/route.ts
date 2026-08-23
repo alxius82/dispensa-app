@@ -1,6 +1,5 @@
 import { pool } from "@/lib/db";
 import { leggiSessione } from "@/lib/session";
-import { NextResponse } from "next/server";
 
 export async function POST(
   request: Request,
@@ -57,7 +56,10 @@ export async function POST(
     });
   }
 
-  return NextResponse.redirect(
-    new URL(`/utenti/${utenteId}`, request.url)
-  );
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: `/utenti/${utenteId}`,
+    },
+  });
 }
