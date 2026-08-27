@@ -3,13 +3,14 @@ import { pool } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
-    const utente = await leggiSessione();
+  const utente = await leggiSessione();
 
   if (!utente) {
     return new Response("Non autorizzato", {
       status: 401,
     });
   }
+
   const formData = await request.formData();
 
   const puntoVenditaId = Number(
@@ -112,6 +113,7 @@ export async function POST(request: Request) {
       scontrinoResult.rows[0].scontrino_id;
 
     for (const riga of righe) {
+      // Registra il prodotto nello storico dello scontrino
       await client.query(
         `
         INSERT INTO dispensa.righe_scontrino (
@@ -135,16 +137,41 @@ export async function POST(request: Request) {
           "Inserito dalla web app",
         ]
       );
+
+      // Aggiorna la dispensa personale dell'utente
+      await client.query(
+        `
+        INSERT INTO dispensa.dispensa_prodotti (
+          utente_id,
+          prodotto_id,
+          quantita,
+          aggiornato_il
+        )
+        VALUES ($1, $2, $3, NOW())
+
+        ON CONFLICT (utente_id, prodotto_id)
+        DO UPDATE SET
+          quantita =
+            dispensa.dispensa_prodotti.quantita
+            + EXCLUDED.quantita,
+          aggiornato_il = NOW()
+        `,
+        [
+          utente.utente_id,
+          riga.prodottoId,
+          riga.quantita,
+        ]
+      );
     }
 
     await client.query("COMMIT");
 
     return new Response(null, {
-  status: 303,
-  headers: {
-    Location: `/scontrini/${scontrinoId}`,
-  },
-});
+      status: 303,
+      headers: {
+        Location: `/scontrini/${scontrinoId}`,
+      },
+    });
   } catch (error) {
     await client.query("ROLLBACK");
     console.error(error);

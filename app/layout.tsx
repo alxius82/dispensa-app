@@ -36,10 +36,10 @@ export default async function RootLayout({
               </Link>
 
               <Link
-                href="/#prodotti"
+                href="/catalogo"
                 className="text-gray-600 transition hover:text-black"
               >
-                Prodotti
+                Catalogo
               </Link>
 
               <Link
