@@ -1,3 +1,4 @@
+import PulsanteTerminato from "./PulsanteTerminato";
 import { leggiSessione } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { pool } from "@/lib/db";
@@ -21,15 +22,6 @@ export default async function Home({
   const params = await searchParams;
   const q = (params.q ?? "").trim();
 
-  /*
-   * DISPENSA PERSONALE
-   *
-   * Leggiamo solo i prodotti presenti nella dispensa
-   * dell'utente autenticato.
-   *
-   * Ogni prodotto viene anche associato alla propria:
-   * MACROAREA -> CATEGORIA
-   */
   const dispensaResult = await pool.query(
     `
     SELECT
@@ -82,13 +74,9 @@ export default async function Home({
     [utente.utente_id, q]
   );
 
-  /*
-   * STATISTICHE PERSONALI
-   */
   const statisticheResult = await pool.query(
     `
     SELECT
-
       (
         SELECT COUNT(*)
         FROM dispensa.dispensa_prodotti
@@ -118,9 +106,6 @@ export default async function Home({
     [utente.utente_id]
   );
 
-  /*
-   * ULTIMO ACQUISTO DELL'UTENTE
-   */
   const ultimoAcquistoResult = await pool.query(
     `
     SELECT
@@ -152,13 +137,6 @@ export default async function Home({
 
   const prodottiDispensa = dispensaResult.rows;
 
-  /*
-   * RAGGRUPPAMENTO:
-   *
-   * Macroarea
-   *   -> Categoria
-   *       -> Prodotti
-   */
   const dispensaRaggruppata = prodottiDispensa.reduce(
     (macroaree, prodotto) => {
       const macroarea = prodotto.macroarea;
@@ -325,8 +303,8 @@ export default async function Home({
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
-              Le quantità vengono aggiornate quando registri
-              un nuovo acquisto.
+              Gli acquisti aumentano le quantità. Puoi
+              correggerle o segnare un prodotto come terminato.
             </p>
           </div>
 
@@ -384,9 +362,6 @@ export default async function Home({
               )}
             </div>
           ) : (
-            /*
-             * MACROAREE
-             */
             <div className="mt-8 space-y-12">
               {Object.entries(dispensaRaggruppata).map(
                 ([macroarea, categorie]) => (
@@ -402,7 +377,6 @@ export default async function Home({
                       {Object.entries(categorie).map(
                         ([categoria, prodotti]) => (
                           <div key={categoria}>
-
                             <h3 className="mb-4 text-lg font-bold text-gray-700">
                               {categoria}
                             </h3>
@@ -410,18 +384,22 @@ export default async function Home({
                             {/* PRODOTTI */}
                             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                               {prodotti.map((prodotto) => (
-                                <Link
+                                <div
                                   key={prodotto.prodotto_id}
-                                  href={`/prodotti/${prodotto.prodotto_id}`}
-                                  className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                                  className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
                                 >
-                                  <h4 className="text-lg font-bold text-gray-900">
-                                    {prodotto.nome}
-                                  </h4>
+                                  <Link
+                                    href={`/prodotti/${prodotto.prodotto_id}`}
+                                    className="block transition hover:opacity-70"
+                                  >
+                                    <h4 className="text-lg font-bold text-gray-900">
+                                      {prodotto.nome}
+                                    </h4>
 
-                                  <p className="mt-1 text-sm text-gray-600">
-                                    {prodotto.marca}
-                                  </p>
+                                    <p className="mt-1 text-sm text-gray-600">
+                                      {prodotto.marca}
+                                    </p>
+                                  </Link>
 
                                   <div className="mt-5 flex items-end justify-between gap-4">
                                     <div>
@@ -447,12 +425,74 @@ export default async function Home({
                                     </span>
                                   </div>
 
+                                  {/* GESTIONE QUANTITÀ */}
+                                  <div className="mt-5 flex gap-2">
+                                    {/* DIMINUISCI */}
+                                    <form
+                                      action="/api/dispensa/quantita"
+                                      method="POST"
+                                    >
+                                      <input
+                                        type="hidden"
+                                        name="prodotto_id"
+                                        value={prodotto.prodotto_id}
+                                      />
+
+                                      <input
+                                        type="hidden"
+                                        name="azione"
+                                        value="diminuisci"
+                                      />
+
+                                      <button
+                                        type="submit"
+                                        className="h-10 w-10 rounded-xl border border-gray-300 text-xl font-bold transition hover:bg-gray-100"
+                                        title="Diminuisci quantità"
+                                      >
+                                        −
+                                      </button>
+                                    </form>
+
+                                    {/* AUMENTA */}
+                                    <form
+                                      action="/api/dispensa/quantita"
+                                      method="POST"
+                                    >
+                                      <input
+                                        type="hidden"
+                                        name="prodotto_id"
+                                        value={prodotto.prodotto_id}
+                                      />
+
+                                      <input
+                                        type="hidden"
+                                        name="azione"
+                                        value="aumenta"
+                                      />
+
+                                      <button
+                                        type="submit"
+                                        className="h-10 w-10 rounded-xl border border-gray-300 text-xl font-bold transition hover:bg-gray-100"
+                                        title="Aumenta quantità"
+                                      >
+                                        +
+                                      </button>
+                                    </form>
+
+                                    {/* TERMINATO CON CONFERMA */}
+                                    <PulsanteTerminato
+                                      prodottoId={
+                                        prodotto.prodotto_id
+                                      }
+                                    />
+                                  </div>
+
                                   <p className="mt-4 text-xs text-gray-400">
                                     EAN:{" "}
                                     {prodotto.ean13 ||
                                       "non disponibile"}
                                   </p>
-                                </Link>
+                                </div>
                               ))}
                             </div>
                           </div>

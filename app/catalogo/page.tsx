@@ -87,14 +87,24 @@ export default async function CatalogoPage({
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-8">
       <div className="mx-auto max-w-6xl">
-        <div>
-          <h1 className="text-4xl font-bold text-gray-900">
-            Catalogo prodotti
-          </h1>
 
-          <p className="mt-2 text-gray-600">
-            Tutti i prodotti conosciuti da Dispensa.
-          </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-900">
+              Catalogo prodotti
+            </h1>
+
+            <p className="mt-2 text-gray-600">
+              Tutti i prodotti conosciuti da Dispensa.
+            </p>
+          </div>
+
+          <Link
+            href="/catalogo/nuovo"
+            className="rounded-xl bg-black px-5 py-3 text-center font-semibold text-white transition hover:bg-gray-800"
+          >
+            + Cerca / aggiungi prodotto
+          </Link>
         </div>
 
         <form className="mt-8" method="GET">
